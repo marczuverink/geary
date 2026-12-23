@@ -113,15 +113,29 @@ internal class Accounts.AutoConfig {
 
     private AutoConfigValues get_config_for_xml(string xml_data)
             throws AutoConfigError {
-        unowned Xml.Doc doc = Xml.Parser.parse_memory(xml_data, xml_data.length);
+        Xml.Doc* doc = Xml.Parser.parse_memory(xml_data, xml_data.length);
         if (doc == null) {
             throw new AutoConfigError.ERROR("Invalid XML");
         }
 
-        unowned Xml.Node root = doc.get_root_element();
-        unowned Xml.Node email_provider = get_node(root, "emailProvider");
-        unowned Xml.Node incoming_server = get_node(email_provider, "incomingServer");
-        unowned Xml.Node outgoing_server = get_node(email_provider, "outgoingServer");
+        try {
+            return get_config_for_doc(doc);
+        } finally {
+            delete doc;
+        }
+    }
+
+    private AutoConfigValues get_config_for_doc(Xml.Doc doc)
+            throws AutoConfigError {
+        unowned Xml.Node? root = doc.get_root_element();
+        unowned Xml.Node? email_provider =
+            (root != null) ? get_node(root, "emailProvider") : null;
+        if (email_provider == null) {
+            throw new AutoConfigError.ERROR("Invalid XML");
+        }
+
+        unowned Xml.Node? incoming_server = get_node(email_provider, "incomingServer");
+        unowned Xml.Node? outgoing_server = get_node(email_provider, "outgoingServer");
 
         if (incoming_server == null || outgoing_server == null) {
             throw new AutoConfigError.ERROR("Invalid XML");

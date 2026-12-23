@@ -188,7 +188,7 @@ internal class Application.TlsDatabase : GLib.TlsDatabase {
             throws GLib.Error {
             // This isn't async so that we can support both
             // verify_chain and verify_chain_async with the same call
-            GLib.File storage = dir.get_child(FILENAME_FORMAT.printf(identity));
+            GLib.File storage = dir.get_child(FILENAME_FORMAT.printf(escape_identity(identity)));
             GLib.FileInputStream f_in = storage.read(cancellable);
             GLib.BufferedInputStream buf = new GLib.BufferedInputStream(f_in);
             GLib.ByteArray cert_pem = new GLib.ByteArray.sized(buf.buffer_size);
@@ -204,7 +204,11 @@ internal class Application.TlsDatabase : GLib.TlsDatabase {
             }
             buf.close(cancellable);
 
-            this(new GLib.TlsCertificate.from_pem((string) cert_pem.data, -1));
+            this(
+                new GLib.TlsCertificate.from_pem(
+                    (string) cert_pem.data, (ssize_t) cert_pem.len
+                )
+            );
         }
 
         public async void save(GLib.File dir,
@@ -212,7 +216,7 @@ internal class Application.TlsDatabase : GLib.TlsDatabase {
                                GLib.Cancellable? cancellable)
             throws GLib.Error {
             yield Geary.Files.make_directory_with_parents(dir, cancellable);
-            GLib.File storage = dir.get_child(FILENAME_FORMAT.printf(identity));
+            GLib.File storage = dir.get_child(FILENAME_FORMAT.printf(escape_identity(identity)));
             GLib.FileOutputStream f_out = yield storage.replace_async(
                 null, false, GLib.FileCreateFlags.NONE, IO_PRIO, cancellable
             );
@@ -230,6 +234,10 @@ internal class Application.TlsDatabase : GLib.TlsDatabase {
 
     }
 
+
+    private static string escape_identity(string identity) {
+        return GLib.Uri.escape_string(identity, ":", false);
+    }
 
     private static string to_name(GLib.SocketConnectable id) {
         GLib.NetworkAddress? name = id as GLib.NetworkAddress;

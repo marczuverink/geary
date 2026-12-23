@@ -115,6 +115,7 @@ public class Application.AttachmentManager : GLib.Object {
 
         bool succeeded = false;
         if (!Geary.String.is_empty_or_whitespace(destination_uri)) {
+            succeeded = true;
             var destination_dir = GLib.File.new_for_uri(destination_uri);
             foreach (Geary.Attachment attachment in attachments) {
                 GLib.File? destination = null;
@@ -150,7 +151,7 @@ public class Application.AttachmentManager : GLib.Object {
         return succeeded;
     }
 
-    private async Geary.Memory.Buffer open_buffer(Geary.Attachment attachment,
+    private async Geary.Memory.Buffer? open_buffer(Geary.Attachment attachment,
                                                   GLib.Cancellable? cancellable) {
         Geary.Memory.FileBuffer? content = null;
         try {
