@@ -1185,6 +1185,10 @@ public class Application.Client : Gtk.Application {
                         null,
                         out pid)) {
                     debug("Failed to launch help locally.");
+                } else {
+                    GLib.ChildWatch.add(pid, (p, status) => {
+                        GLib.Process.close_pid(p);
+                    });
                 }
             }
         } catch (Error error) {
